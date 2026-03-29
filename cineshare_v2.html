@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CineShare</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#0a0a0f;--bg2:#12121a;--bg3:#1a1a26;
+  --text:#f0eee8;--muted:rgba(240,238,232,0.45);--faint:rgba(240,238,232,0.12);
+  --gold:#e8a020;--gold2:#f5b830;
+  --border:rgba(255,255,255,0.08);--border2:rgba(232,160,32,0.35);
+  --radius:14px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* TOPBAR */
+.topbar{background:rgba(10,10,20,0.97);border-bottom:1px solid var(--border);padding:10px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;backdrop-filter:blur(12px);gap:10px;flex-wrap:wrap;}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:0.1em;color:var(--text);white-space:nowrap;}
+.logo span{color:var(--gold);}
+.rainbow-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(11px,2vw,17px);letter-spacing:0.15em;background:linear-gradient(90deg,#ff0000,#ff7700,#ffff00,#00ff00,#0099ff,#aa00ff,#ff0077);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:rainbow 3s linear infinite;white-space:nowrap;}
+@keyframes rainbow{to{background-position:200% center;}}
+.top-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.type-toggle{display:flex;background:var(--faint);border-radius:50px;padding:3px;border:1px solid var(--border);}
+.type-btn{padding:6px 14px;border-radius:50px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;transition:all 0.2s;background:transparent;color:var(--muted);}
+.type-btn.active{background:var(--gold);color:#0a0a0f;font-weight:700;}
+.search-wrap{background:var(--faint);border:1px solid var(--border);border-radius:50px;display:flex;align-items:center;padding:7px 14px;gap:7px;min-width:160px;transition:border-color 0.2s;}
+.search-wrap:focus-within{border-color:var(--gold);}
+.search-input{background:none;border:none;outline:none;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;width:100%;}
+.search-input::placeholder{color:rgba(240,238,232,0.3);}
+.icon-btn{background:var(--faint);border:1px solid var(--border);border-radius:50px;padding:7px 14px;color:var(--text);font-size:12px;cursor:pointer;transition:all 0.2s;white-space:nowrap;font-family:'DM Sans',sans-serif;}
+.icon-btn:hover{border-color:var(--gold);color:var(--gold);}
+
+/* TABS */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--border);padding:0 20px;background:var(--bg2);}
+.tab{padding:12px 18px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;white-space:nowrap;}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold);}
+.tab:hover:not(.active){color:var(--text);}
+
+/* SECTIONS */
+.section{display:none;padding:20px;}
+.section.active{display:block;}
+
+/* SPOTLIGHT */
+.spotlight{background:linear-gradient(135deg,rgba(232,160,32,0.12),rgba(255,107,53,0.06));border:1px solid var(--border2);border-radius:var(--radius);padding:20px 24px;margin-bottom:20px;position:relative;overflow:hidden;}
+.spotlight::before{content:'PICK OF THE WEEK';position:absolute;top:14px;right:16px;font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:0.15em;color:var(--gold);opacity:0.7;}
+.spotlight-title{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:0.05em;color:var(--text);margin-bottom:4px;}
+.spotlight-desc{font-size:14px;color:var(--muted);line-height:1.6;max-width:600px;}
+.spotlight-meta{display:flex;gap:12px;margin-top:10px;align-items:center;flex-wrap:wrap;}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;}
+.badge-movie{background:rgba(232,160,32,0.15);color:var(--gold);border:1px solid rgba(232,160,32,0.3);}
+.badge-series{background:rgba(0,153,255,0.12);color:#5bc4ff;border:1px solid rgba(91,196,255,0.25);}
+.badge-genre{background:var(--faint);color:var(--muted);border:1px solid var(--border);}
+.spotlight-by{font-size:12px;color:var(--muted);}
+
+/* TRENDING */
+.trending-strip{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;margin-bottom:20px;scrollbar-width:none;}
+.trending-strip::-webkit-scrollbar{display:none;}
+.trending-chip{background:var(--bg3);border:1px solid var(--border);border-radius:50px;padding:6px 14px;font-size:12px;white-space:nowrap;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:5px;}
+.trending-chip:hover{border-color:var(--gold);color:var(--gold);}
+.trend-num{font-family:'Bebas Neue',sans-serif;font-size:14px;color:var(--gold);}
+
+/* GENRE FILTERS */
+.genre-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;}
+.genre-btn{padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:12px;cursor:pointer;transition:all 0.2s;font-family:'DM Sans',sans-serif;}
+.genre-btn.active{background:var(--faint);border-color:var(--gold);color:var(--gold);}
+
+/* SECTION HEADER */
+.sec-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.sec-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:0.08em;color:var(--muted);}
+.sec-title span{color:var(--gold);}
+.sort-select{background:var(--faint);border:1px solid var(--border);border-radius:8px;padding:5px 10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:12px;outline:none;cursor:pointer;}
+.sort-select option{background:#1a1a26;}
+
+/* CARDS */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;}
+.movie-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:all 0.25s;position:relative;display:flex;flex-direction:column;}
+.movie-card:hover{transform:translateY(-3px);border-color:var(--border2);box-shadow:0 10px 30px rgba(0,0,0,0.4);}
+.card-top{padding:16px 16px 0;}
+.card-type-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.card-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:0.04em;color:var(--text);line-height:1.1;margin-bottom:6px;}
+.card-desc{font-size:12px;color:var(--muted);line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;flex:1;}
+.card-genre{margin-top:6px;}
+.card-bottom{padding:10px 16px 12px;border-top:1px solid var(--border);margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.card-by{font-size:11px;color:rgba(232,160,32,0.6);font-weight:500;}
+.card-actions{display:flex;align-items:center;gap:6px;}
+.action-btn{background:none;border:none;cursor:pointer;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:3px;transition:all 0.15s;padding:3px 6px;border-radius:6px;}
+.action-btn:hover{color:var(--gold);background:rgba(232,160,32,0.08);}
+.action-btn.liked{color:#ff6b6b;}
+.action-btn.saved{color:var(--gold);}
+.action-count{font-size:11px;font-weight:600;}
+.watched-bar{height:3px;background:linear-gradient(90deg,var(--gold),#ff6b35);border-radius:0 0 0 0;opacity:0;}
+.watched-bar.on{opacity:1;}
+
+/* STARS */
+.stars{display:flex;gap:2px;}
+.star{cursor:pointer;font-size:13px;color:rgba(255,255,255,0.15);transition:color 0.1s;}
+.star.lit{color:#f5c518;}
+
+/* SUBMIT */
+.submit-panel{max-width:580px;margin:0 auto;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:24px;position:relative;overflow:hidden;}
+.submit-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),#ff6b35,var(--gold));}
+.panel-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:0.08em;color:var(--gold);margin-bottom:18px;}
+.field-row{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+.field-group{flex:1;min-width:120px;}
+.field-group label{display:block;font-size:11px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+.field-input,.field-select,.field-textarea{width:100%;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:border-color 0.2s;}
+.field-input:focus,.field-select:focus,.field-textarea:focus{border-color:var(--gold);}
+.field-select option{background:#1a1a26;}
+.field-textarea{resize:none;height:70px;}
+.submit-btn{width:100%;padding:12px;background:var(--gold);border:none;border-radius:10px;color:#0a0a0f;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all 0.2s;margin-top:4px;}
+.submit-btn:hover{background:var(--gold2);transform:translateY(-1px);}
+
+/* LEADERBOARD */
+.leaderboard{max-width:520px;margin:0 auto;}
+.lb-row{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;margin-bottom:8px;transition:border-color 0.2s;}
+.lb-row:hover{border-color:var(--border2);}
+.lb-rank{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--muted);min-width:28px;}
+.lb-rank.gold{color:#f5c518;}
+.lb-rank.silver{color:#c0c0c0;}
+.lb-rank.bronze{color:#cd7f32;}
+.lb-avatar{width:36px;height:36px;border-radius:50%;background:rgba(232,160,32,0.15);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:var(--gold);}
+.lb-info{flex:1;}
+.lb-name{font-weight:600;font-size:14px;}
+.lb-sub{font-size:11px;color:var(--muted);}
+.lb-pts{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--gold);}
+
+/* WATCHLIST */
+.watchlist-empty{text-align:center;padding:50px 20px;color:var(--muted);}
+.watchlist-empty .big{font-size:40px;margin-bottom:10px;}
+
+/* BADGES */
+.badges-grid{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;}
+.badge-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:8px;font-size:13px;}
+.badge-card.earned{border-color:rgba(232,160,32,0.4);background:rgba(232,160,32,0.07);}
+.badge-icon{font-size:20px;}
+.badge-label{font-weight:500;font-size:12px;}
+.badge-desc{font-size:11px;color:var(--muted);}
+
+/* SURPRISE BTN */
+.surprise-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;background:linear-gradient(135deg,rgba(232,160,32,0.15),rgba(255,107,53,0.1));border:1px dashed var(--border2);border-radius:var(--radius);color:var(--gold);font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:0.1em;cursor:pointer;transition:all 0.2s;margin-bottom:20px;}
+.surprise-btn:hover{background:rgba(232,160,32,0.15);transform:scale(1.01);}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--gold);color:#0a0a0f;padding:10px 22px;border-radius:50px;font-weight:700;font-size:13px;z-index:999;transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1);pointer-events:none;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:300;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:24px;max-width:440px;width:100%;position:relative;}
+.modal-close{position:absolute;top:14px;right:14px;background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:0.05em;margin-bottom:6px;}
+.modal-desc{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:14px;}
+.modal-stars{display:flex;gap:4px;margin-bottom:14px;}
+.modal-star{font-size:24px;cursor:pointer;color:rgba(255,255,255,0.15);transition:color 0.1s;}
+.modal-star.lit{color:#f5c518;}
+.comment-input{width:100%;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;resize:none;height:60px;margin-bottom:10px;}
+.comment-input:focus{border-color:var(--gold);}
+.comments-list{max-height:140px;overflow-y:auto;margin-bottom:10px;}
+.comment-item{padding:8px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.comment-item:last-child{border:none;}
+.comment-author{font-weight:600;color:var(--gold);margin-bottom:2px;}
+
+footer{border-top:1px solid var(--border);padding:20px;text-align:center;background:rgba(0,0,0,0.3);}
+.footer-gold{color:var(--gold);font-size:13px;font-weight:500;}
+.footer-gold a{color:var(--gold2);text-decoration:none;font-weight:700;border-bottom:1px solid rgba(232,160,32,0.4);}
+
+@media(max-width:520px){
+  .topbar{justify-content:center;}
+  .cards-grid{grid-template-columns:1fr 1fr;gap:10px;}
+  .tabs{overflow-x:auto;scrollbar-width:none;}
+  .tabs::-webkit-scrollbar{display:none;}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">Cine<span>Share</span></div>
+  <span class="rainbow-title">✦ A DAMIEN SELVA PRODUCTION ✦</span>
+  <div class="top-right">
+    <div class="type-toggle">
+      <button class="type-btn active" onclick="setFilter('all')">All</button>
+      <button class="type-btn" onclick="setFilter('Movie')">Movies</button>
+      <button class="type-btn" onclick="setFilter('Series')">Series</button>
+    </div>
+    <div class="search-wrap">
+      <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="6"/><path d="M15 15l3 3"/></svg>
+      <input class="search-input" id="searchInput" placeholder="Search..." oninput="renderCards()">
+    </div>
+    <button class="icon-btn" onclick="surpriseMe()">🎲 Surprise Me</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('home')">🏠 Home</div>
+  <div class="tab" onclick="showTab('submit')">+ Add Pick</div>
+  <div class="tab" onclick="showTab('watchlist')">📋 Watchlist</div>
+  <div class="tab" onclick="showTab('leaderboard')">🏆 Leaderboard</div>
+  <div class="tab" onclick="showTab('profile')">👤 Profile</div>
+</div>
+
+<!-- HOME -->
+<div class="section active" id="tab-home">
+  <div style="padding:20px 20px 0;">
+    <div class="spotlight" id="spotlightCard"></div>
+    <div style="margin-bottom:8px;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);">🔥 Trending this week</div>
+    <div class="trending-strip" id="trendingStrip"></div>
+    <div class="genre-filters" id="genreFilters"></div>
+    <div class="sec-header">
+      <div class="sec-title" id="sectionLabel">🌟 <span>Community</span> Picks</div>
+      <select class="sort-select" id="sortSelect" onchange="renderCards()">
+        <option value="likes">Most Liked</option>
+        <option value="newest">Newest</option>
+        <option value="rating">Top Rated</option>
+      </select>
+    </div>
+  </div>
+  <div style="padding:0 20px 20px;">
+    <div class="cards-grid" id="cardsGrid"></div>
+  </div>
+</div>
+
+<!-- SUBMIT -->
+<div class="section" id="tab-submit">
+  <div class="submit-panel">
+    <div class="panel-title">+ Add Your Pick</div>
+    <div class="field-row">
+      <div class="field-group" style="flex:2">
+        <label>Title</label>
+        <input class="field-input" id="titleInput" placeholder="e.g. Interstellar">
+      </div>
+      <div class="field-group">
+        <label>Type</label>
+        <select class="field-select" id="typeInput">
+          <option>Movie</option>
+          <option>Series</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field-group">
+        <label>Your Name</label>
+        <input class="field-input" id="nameInput" placeholder="e.g. Damien">
+      </div>
+      <div class="field-group">
+        <label>Genre</label>
+        <select class="field-select" id="genreInput">
+          <option>Sci-Fi</option><option>Drama</option><option>Comedy</option>
+          <option>Horror</option><option>Thriller</option><option>Action</option>
+          <option>Romance</option><option>Documentary</option><option>Animation</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-group" style="margin-bottom:12px;">
+      <label>Trailer Link (YouTube — optional)</label>
+      <input class="field-input" id="trailerInput" placeholder="https://youtube.com/watch?v=...">
+    </div>
+    <div class="field-group" style="margin-bottom:14px;">
+      <label>Description / Why you love it</label>
+      <textarea class="field-textarea" id="descInput" placeholder="Tell others why they should watch this..."></textarea>
+    </div>
+    <button class="submit-btn" onclick="submitPick()">Submit Pick 🎬</button>
+  </div>
+</div>
+
+<!-- WATCHLIST -->
+<div class="section" id="tab-watchlist">
+  <div style="max-width:700px;margin:0 auto;">
+    <div class="sec-header"><div class="sec-title">📋 Your <span>Watchlist</span></div></div>
+    <div class="cards-grid" id="watchlistGrid"></div>
+    <div class="watchlist-empty" id="watchlistEmpty" style="display:none;">
+      <div class="big">🎬</div>
+      <p>Nothing saved yet. Hit the bookmark icon on any pick to add it here!</p>
+    </div>
+  </div>
+</div>
+
+<!-- LEADERBOARD -->
+<div class="section" id="tab-leaderboard">
+  <div class="leaderboard">
+    <div class="sec-header"><div class="sec-title">🏆 Top <span>Contributors</span></div></div>
+    <div id="leaderboardList"></div>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div class="section" id="tab-profile">
+  <div style="max-width:500px;margin:0 auto;">
+    <div style="text-align:center;padding:20px 0 14px;">
+      <div style="width:64px;height:64px;border-radius:50%;background:rgba(232,160,32,0.15);border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 10px;">🎬</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:0.05em;" id="profileName">Your Profile</div>
+      <div style="font-size:13px;color:var(--muted);" id="profileStats"></div>
+    </div>
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px;">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:10px;">Your Badges</div>
+      <div class="badges-grid" id="badgesList"></div>
+    </div>
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:10px;">Your Picks</div>
+      <div class="cards-grid" id="myPicksGrid"></div>
+      <div id="myPicksEmpty" style="color:var(--muted);font-size:13px;display:none;">You haven't submitted any picks yet.</div>
+    </div>
+  </div>
+</div>
+
+<!-- CARD MODAL -->
+<div class="modal-overlay" id="cardModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div style="display:flex;gap:8px;margin-bottom:8px;" id="modalBadges"></div>
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-desc" id="modalDesc"></div>
+    <div style="font-size:11px;color:rgba(232,160,32,0.6);margin-bottom:10px;" id="modalBy"></div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Rate this pick:</div>
+    <div class="modal-stars" id="modalStars"></div>
+    <div style="margin-top:14px;font-size:12px;color:var(--muted);margin-bottom:6px;">Comments</div>
+    <div class="comments-list" id="commentsList"></div>
+    <textarea class="comment-input" id="commentInput" placeholder="Add a comment..."></textarea>
+    <div style="display:flex;gap:8px;">
+      <input style="flex:1;" class="field-input" id="commentName" placeholder="Your name">
+      <button class="submit-btn" style="width:auto;padding:9px 18px;" onclick="addComment()">Post</button>
+    </div>
+    <div style="margin-top:12px;" id="trailerLink"></div>
+  </div>
+</div>
+
+<footer>
+  <p class="footer-gold">Check out my other projects: <a href="https://heropicks.vercel.app" target="_blank">heropicks.vercel.app</a></p>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const GENRES = ['Sci-Fi','Drama','Comedy','Horror','Thriller','Action','Romance','Documentary','Animation'];
+let activeFilter='all', activeGenre='All', modalPickId=null;
+
+const defaultPicks=[
+  {id:1,title:'Inception',type:'Movie',desc:'A mind-bending heist through layers of dreams. Nolan at his absolute best — every rewatch reveals something new.',by:'Alex',genre:'Sci-Fi',likes:47,rating:4.8,watched:[],saved:[],comments:[{author:'Maria',text:'One of my all-time favourites!'}],trailer:''},
+  {id:2,title:'Breaking Bad',type:'Series',desc:'The greatest TV series ever made. Watch Walter White\'s jaw-dropping transformation from chemistry teacher to kingpin.',by:'Maria',genre:'Drama',likes:61,rating:4.9,watched:[],saved:[],comments:[],trailer:''},
+  {id:3,title:'Parasite',type:'Movie',desc:'Korean masterpiece that flips between dark comedy and thriller. Bong Joon-ho\'s Oscar-winning tour de force.',by:'Jin',genre:'Thriller',likes:39,rating:4.7,watched:[],saved:[],comments:[],trailer:''},
+  {id:4,title:'The Bear',type:'Series',desc:'Intense, chaotic, emotional — a chef show unlike anything you\'ve ever seen. Every episode feels like an experience.',by:'Sam',genre:'Drama',likes:33,rating:4.6,watched:[],saved:[],comments:[],trailer:''},
+  {id:5,title:'Dune',type:'Movie',desc:'Epic sci-fi world-building with visuals and a score that blow your mind. Villeneuve\'s greatest achievement.',by:'Leila',genre:'Sci-Fi',likes:28,rating:4.5,watched:[],saved:[],comments:[],trailer:''},
+  {id:6,title:'Succession',type:'Series',desc:'Ruthless family drama with some of the sharpest writing ever put to screen. Every character is despicable and magnetic.',by:'Tom',genre:'Drama',likes:44,rating:4.8,watched:[],saved:[],comments:[],trailer:''},
+  {id:7,title:'Everything Everywhere All at Once',type:'Movie',desc:'Chaotic, absurd, and somehow the most emotionally devastating film in years. A multiverse masterpiece.',by:'Priya',genre:'Sci-Fi',likes:52,rating:4.9,watched:[],saved:[],comments:[],trailer:''},
+  {id:8,title:'Severance',type:'Series',desc:'What if your work and home life were truly separate? Deeply unsettling, addictive, and brilliantly original.',by:'Chris',genre:'Thriller',likes:38,rating:4.7,watched:[],saved:[],comments:[],trailer:''},
+];
+
+let userPicks=[], nextId=100, myName='', myPoints=0, watchlist=[], userRatings={};
+
+function allPicks(){return[...userPicks,...defaultPicks];}
+
+function showTab(id){
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelector(`#tab-${id}`).classList.add('active');
+  const tabs=['home','submit','watchlist','leaderboard','profile'];
+  const idx=tabs.indexOf(id);
+  document.querySelectorAll('.tab')[idx].classList.add('active');
+  if(id==='watchlist') renderWatchlist();
+  if(id==='leaderboard') renderLeaderboard();
+  if(id==='profile') renderProfile();
+}
+
+function setFilter(f){
+  activeFilter=f;
+  document.querySelectorAll('.type-btn').forEach(b=>{
+    b.classList.toggle('active',(b.textContent==='All'&&f==='all')||(b.textContent===f));
+  });
+  renderCards();
+}
+
+function setGenre(g){
+  activeGenre=g;
+  document.querySelectorAll('.genre-btn').forEach(b=>b.classList.toggle('active',b.textContent===g));
+  renderCards();
+}
+
+function getFiltered(){
+  const q=document.getElementById('searchInput').value.toLowerCase().trim();
+  const sort=document.getElementById('sortSelect').value;
+  let picks=allPicks();
+  if(activeFilter!=='all') picks=picks.filter(p=>p.type===activeFilter);
+  if(activeGenre!=='All') picks=picks.filter(p=>p.genre===activeGenre);
+  if(q) picks=picks.filter(p=>p.title.toLowerCase().includes(q)||p.desc.toLowerCase().includes(q));
+  if(sort==='likes') picks=[...picks].sort((a,b)=>b.likes-a.likes);
+  else if(sort==='newest') picks=[...picks].sort((a,b)=>b.id-a.id);
+  else if(sort==='rating') picks=[...picks].sort((a,b)=>b.rating-a.rating);
+  return picks;
+}
+
+function starHtml(rating,size=13){
+  let h='';
+  for(let i=1;i<=5;i++) h+=`<span class="star${i<=Math.round(rating)?' lit':''}" style="font-size:${size}px;">★</span>`;
+  return h;
+}
+
+function cardHtml(p,showWatched=true){
+  const inWl=watchlist.includes(p.id);
+  return`<div class="movie-card" id="card-${p.id}">
+    <div class="watched-bar${p.watched&&p.watched.length?' on':''}" id="wbar-${p.id}"></div>
+    <div class="card-top">
+      <div class="card-type-row">
+        <span class="badge ${p.type==='Movie'?'badge-movie':'badge-series'}">${p.type}</span>
+        <span class="badge badge-genre">${p.genre}</span>
+      </div>
+      <div class="card-title" style="cursor:pointer;" onclick="openModal(${p.id})">${p.title}</div>
+      <div class="card-desc">${p.desc}</div>
+      <div class="card-genre" style="margin-top:6px;">${starHtml(p.rating)}<span style="font-size:11px;color:var(--muted);margin-left:4px;">${p.rating.toFixed(1)}</span></div>
+    </div>
+    <div class="card-bottom">
+      <div class="card-by">by ${p.by}</div>
+      <div class="card-actions">
+        <button class="action-btn${p._liked?' liked':''}" onclick="toggleLike(${p.id})" title="Like">❤ <span class="action-count" id="lc-${p.id}">${p.likes}</span></button>
+        <button class="action-btn${inWl?' saved':''}" onclick="toggleSave(${p.id})" title="Save">🔖</button>
+        <button class="action-btn" onclick="toggleWatched(${p.id})" title="Watched">✓</button>
+        <button class="action-btn" onclick="openModal(${p.id})" title="Comments">💬 <span class="action-count">${p.comments.length}</span></button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderCards(){
+  const picks=getFiltered();
+  const q=document.getElementById('searchInput').value.trim();
+  const lbl=document.getElementById('sectionLabel');
+  if(q) lbl.innerHTML=`🔍 Results for <span>"${q}"</span>`;
+  else if(userPicks.length) lbl.innerHTML=`🎬 <span>Your Picks</span> & Community`;
+  else lbl.innerHTML=`🌟 <span>Community</span> Picks`;
+  const grid=document.getElementById('cardsGrid');
+  if(!picks.length){grid.innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:50px;color:var(--muted);">No results. Be the first to add one!</div>`;return;}
+  grid.innerHTML=picks.map(p=>cardHtml(p)).join('');
+}
+
+function renderSpotlight(){
+  const top=[...allPicks()].sort((a,b)=>b.likes-a.likes)[0];
+  if(!top) return;
+  document.getElementById('spotlightCard').innerHTML=`
+    <div class="spotlight-title" style="cursor:pointer;" onclick="openModal(${top.id})">${top.title}</div>
+    <div class="spotlight-desc">${top.desc}</div>
+    <div class="spotlight-meta">
+      <span class="badge ${top.type==='Movie'?'badge-movie':'badge-series'}">${top.type}</span>
+      <span class="badge badge-genre">${top.genre}</span>
+      <div class="stars">${starHtml(top.rating,14)}</div>
+      <span class="spotlight-by">by ${top.by} · ❤ ${top.likes} likes</span>
+    </div>`;
+}
+
+function renderTrending(){
+  const top=[...allPicks()].sort((a,b)=>b.likes-a.likes).slice(0,8);
+  document.getElementById('trendingStrip').innerHTML=top.map((p,i)=>
+    `<div class="trending-chip" onclick="openModal(${p.id})"><span class="trend-num">${i+1}</span>${p.title}</div>`
+  ).join('');
+}
+
+function renderGenreFilters(){
+  const gf=document.getElementById('genreFilters');
+  gf.innerHTML=['All',...GENRES].map(g=>
+    `<button class="genre-btn${g===activeGenre?' active':''}" onclick="setGenre('${g}')">${g}</button>`
+  ).join('');
+}
+
+function renderWatchlist(){
+  const picks=allPicks().filter(p=>watchlist.includes(p.id));
+  const grid=document.getElementById('watchlistGrid');
+  const empty=document.getElementById('watchlistEmpty');
+  if(!picks.length){grid.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  grid.innerHTML=picks.map(p=>cardHtml(p)).join('');
+}
+
+function renderLeaderboard(){
+  const counts={};
+  const likes={};
+  allPicks().forEach(p=>{
+    counts[p.by]=(counts[p.by]||0)+1;
+    likes[p.by]=(likes[p.by]||0)+p.likes;
+  });
+  if(myName&&userPicks.length){counts[myName]=(counts[myName]||0);likes[myName]=(likes[myName]||0);}
+  const sorted=Object.entries(counts).map(([name,picks])=>({name,picks,likes:likes[name]||0,pts:picks*10+(likes[name]||0)})).sort((a,b)=>b.pts-a.pts);
+  const rankClass=['gold','silver','bronze'];
+  document.getElementById('leaderboardList').innerHTML=sorted.map((u,i)=>`
+    <div class="lb-row">
+      <div class="lb-rank ${rankClass[i]||''}">${i+1}</div>
+      <div class="lb-avatar">${u.name[0].toUpperCase()}</div>
+      <div class="lb-info"><div class="lb-name">${u.name}</div><div class="lb-sub">${u.picks} picks · ${u.likes} likes</div></div>
+      <div class="lb-pts">${u.pts}pts</div>
+    </div>`).join('');
+}
+
+function renderProfile(){
+  if(!myName){
+    document.getElementById('profileName').textContent='Guest';
+    document.getElementById('profileStats').textContent='Submit a pick to start your profile!';
+  } else {
+    document.getElementById('profileName').textContent=myName;
+    document.getElementById('profileStats').textContent=`${userPicks.length} picks · ${myPoints} points`;
+  }
+  const myPicks=allPicks().filter(p=>p.by===myName);
+  const mg=document.getElementById('myPicksGrid');
+  const me=document.getElementById('myPicksEmpty');
+  if(!myPicks.length){mg.innerHTML='';me.style.display='block';}
+  else{me.style.display='none';mg.innerHTML=myPicks.map(p=>cardHtml(p)).join('');}
+  const allBadges=[
+    {icon:'🎬',label:'First Pick',desc:'Submit your first pick',earned:userPicks.length>=1},
+    {icon:'🏆',label:'Top Recommender',desc:'Submit 5 picks',earned:userPicks.length>=5},
+    {icon:'❤',label:'Crowd Favourite',desc:'Get 10 likes',earned:myPoints>=10},
+    {icon:'🎭',label:'Genre King',desc:'Submit 3 genres',earned:new Set(userPicks.map(p=>p.genre)).size>=3},
+    {icon:'📺',label:'Series Fan',desc:'Submit 3 series',earned:userPicks.filter(p=>p.type==='Series').length>=3},
+    {icon:'🎥',label:'Cinephile',desc:'Submit 3 movies',earned:userPicks.filter(p=>p.type==='Movie').length>=3},
+  ];
+  document.getElementById('badgesList').innerHTML=allBadges.map(b=>`
+    <div class="badge-card${b.earned?' earned':''}">
+      <div class="badge-icon">${b.icon}</div>
+      <div><div class="badge-label" style="color:${b.earned?'var(--gold)':'var(--muted)'}">${b.label}</div><div class="badge-desc">${b.desc}</div></div>
+    </div>`).join('');
+}
+
+function toggleLike(id){
+  const p=allPicks().find(x=>x.id===id);
+  if(!p) return;
+  if(p._liked){p.likes--;p._liked=false;}else{p.likes++;p._liked=true;myPoints+=2;}
+  const el=document.getElementById(`lc-${id}`);
+  if(el) el.textContent=p.likes;
+  const btn=el?.closest('.action-btn');
+  if(btn) btn.classList.toggle('liked',p._liked);
+  renderSpotlight(); renderTrending();
+}
+
+function toggleSave(id){
+  const idx=watchlist.indexOf(id);
+  if(idx>-1) watchlist.splice(idx,1);
+  else watchlist.push(id);
+  renderCards();
+  showToast(idx>-1?'Removed from watchlist':'Added to watchlist 🔖');
+}
+
+function toggleWatched(id){
+  const p=allPicks().find(x=>x.id===id);
+  if(!p) return;
+  if(!p.watched) p.watched=[];
+  const idx=p.watched.indexOf('me');
+  if(idx>-1) p.watched.splice(idx,1);
+  else{p.watched.push('me');myPoints+=5;showToast('Marked as watched ✓');}
+  const bar=document.getElementById(`wbar-${id}`);
+  if(bar) bar.classList.toggle('on',p.watched.length>0);
+}
+
+function openModal(id){
+  const p=allPicks().find(x=>x.id===id);
+  if(!p) return;
+  modalPickId=id;
+  document.getElementById('modalTitle').textContent=p.title;
+  document.getElementById('modalDesc').textContent=p.desc;
+  document.getElementById('modalBy').textContent=`Picked by ${p.by} · ${p.genre} · ❤ ${p.likes} likes`;
+  document.getElementById('modalBadges').innerHTML=`<span class="badge ${p.type==='Movie'?'badge-movie':'badge-series'}">${p.type}</span><span class="badge badge-genre">${p.genre}</span>`;
+  const ur=userRatings[id]||0;
+  document.getElementById('modalStars').innerHTML=[1,2,3,4,5].map(i=>
+    `<span class="modal-star${i<=ur?' lit':''}" onclick="rateModal(${id},${i})">★</span>`
+  ).join('');
+  renderComments(p);
+  document.getElementById('trailerLink').innerHTML=p.trailer?`<a href="${p.trailer}" target="_blank" style="color:var(--gold);font-size:13px;font-weight:600;">▶ Watch Trailer</a>`:'';
+  document.getElementById('cardModal').classList.add('open');
+}
+
+function rateModal(id,r){
+  userRatings[id]=r;
+  const p=allPicks().find(x=>x.id===id);
+  if(p){p.rating=((p.rating+r)/2);myPoints+=3;}
+  document.getElementById('modalStars').innerHTML=[1,2,3,4,5].map(i=>
+    `<span class="modal-star${i<=r?' lit':''}" onclick="rateModal(${id},${i})">★</span>`
+  ).join('');
+  showToast('Rating saved ⭐');
+}
+
+function renderComments(p){
+  const list=document.getElementById('commentsList');
+  if(!p.comments.length){list.innerHTML=`<div style="font-size:12px;color:var(--muted);padding:6px 0;">No comments yet. Be first!</div>`;return;}
+  list.innerHTML=p.comments.map(c=>`<div class="comment-item"><div class="comment-author">${c.author}</div>${c.text}</div>`).join('');
+}
+
+function addComment(){
+  const text=document.getElementById('commentInput').value.trim();
+  const author=document.getElementById('commentName').value.trim()||'Anonymous';
+  if(!text) return;
+  const p=allPicks().find(x=>x.id===modalPickId);
+  if(!p) return;
+  p.comments.push({author,text});
+  document.getElementById('commentInput').value='';
+  renderComments(p);
+  myPoints+=1;
+  showToast('Comment posted 💬');
+}
+
+function closeModal(){document.getElementById('cardModal').classList.remove('open');}
+document.getElementById('cardModal').addEventListener('click',function(e){if(e.target===this) closeModal();});
+
+function submitPick(){
+  const title=document.getElementById('titleInput').value.trim();
+  const type=document.getElementById('typeInput').value;
+  const name=document.getElementById('nameInput').value.trim();
+  const genre=document.getElementById('genreInput').value;
+  const desc=document.getElementById('descInput').value.trim();
+  const trailer=document.getElementById('trailerInput').value.trim();
+  if(!title||!desc||!name){showToast('Please fill in title, name & description!');return;}
+  if(!myName) myName=name;
+  userPicks.unshift({id:nextId++,title,type,desc,by:name,genre,likes:0,rating:0,watched:[],saved:[],comments:[],trailer,_liked:false});
+  myPoints+=10;
+  document.getElementById('titleInput').value='';
+  document.getElementById('nameInput').value='';
+  document.getElementById('descInput').value='';
+  document.getElementById('trailerInput').value='';
+  showToast(`"${title}" added! +10 pts 🎬`);
+  showTab('home');
+  renderSpotlight(); renderTrending(); renderGenreFilters(); renderCards();
+}
+
+function surpriseMe(){
+  const picks=allPicks();
+  const p=picks[Math.floor(Math.random()*picks.length)];
+  openModal(p.id);
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+renderSpotlight(); renderTrending(); renderGenreFilters(); renderCards();
+</script>
+</body>
+</html>
